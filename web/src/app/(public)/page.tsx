@@ -12,6 +12,7 @@ import Link from "next/link";
 import Title from "antd/es/typography/Title";
 import Text from "antd/es/typography/Text";
 import Paragraph from "antd/es/typography/Paragraph";
+import RunningCat from "@/app/components/cat/RunningCat";
 
 export default function HomePage() {
   return (
@@ -267,6 +268,8 @@ export default function HomePage() {
           </Button>
         </Link>
       </div>
+
+      <RunningCat />
     </div>
   );
 }

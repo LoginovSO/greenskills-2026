@@ -1,0 +1,185 @@
+/* components/RunningCat.module.css */
+@keyframes run {
+    0% {
+        transform: translateX(-150px); /* Начинаем за левым краем */
+    }
+    100% {
+        transform: translateX(calc(100vw + 150px)); /* Убегаем за правый край */
+    }
+}
+
+@keyframes legMove {
+    0%, 100% { transform: rotate(0deg) translateY(0); }
+    25% { transform: rotate(-5deg) translateY(2px); }
+    75% { transform: rotate(5deg) translateY(-2px); }
+}
+
+@keyframes tailWag {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(15deg); }
+}
+
+.catContainer {
+    position: fixed;
+    bottom: 20px;
+    left: 0;
+    width: 150px;
+    height: 100px;
+    pointer-events: none; /* Чтобы кошка не мешала нажимать на кнопки */
+    z-index: 1000;
+    animation: run 12s linear infinite;
+}
+
+.cat {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+/* Тело */
+.body {
+    position: absolute;
+    width: 80px;
+    height: 45px;
+    background: linear-gradient(135deg, #f9c9a2 0%, #e6b17e 100%); /* Градиент как на карте */
+    border-radius: 50% 50% 40% 40% / 60% 60% 40% 40%;
+    bottom: 15px;
+    left: 35px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+/* Голова */
+.head {
+    position: absolute;
+    width: 55px;
+    height: 50px;
+    background: linear-gradient(145deg, #f9c9a2 0%, #e6b17e 100%);
+    border-radius: 50% 50% 40% 40%;
+    bottom: 30px;
+    left: 60px;
+    transform: rotate(5deg);
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+/* Уши */
+.ear {
+    position: absolute;
+    width: 15px;
+    height: 20px;
+    background: linear-gradient(135deg, #e6b17e, #c98f5f);
+    top: -8px;
+    border-radius: 50% 50% 0 0;
+    transform: rotate(-15deg);
+}
+
+.earLeft {
+    left: 5px;
+    transform: rotate(-25deg);
+}
+
+.earRight {
+    right: 5px;
+    transform: rotate(15deg);
+}
+
+/* Лицо */
+.face {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+/* Глаза */
+.eye {
+    position: absolute;
+    width: 10px;
+    height: 12px;
+    background-color: white;
+    border-radius: 50%;
+    top: 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.eyeLeft {
+    left: 10px;
+}
+
+.eyeRight {
+    right: 10px;
+}
+
+.pupil {
+    width: 6px;
+    height: 8px;
+    background-color: #ff9900; /* Оранжевый, как на картинке */
+    border-radius: 50%;
+    animation: legMove 2s infinite; /* Используем ту же анимацию для легкого движения зрачков */
+}
+
+/* Нос */
+.nose {
+    position: absolute;
+    width: 8px;
+    height: 6px;
+    background-color: #c98f5f;
+    border-radius: 50% 50% 40% 40%;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+/* Усы (просто линии) */
+.whiskers::before,
+.whiskers::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 1px;
+    background-color: #aaa;
+    top: 25px;
+}
+
+.whiskers::before {
+    left: -15px;
+    transform: rotate(-10deg);
+}
+
+.whiskers::after {
+    right: -15px;
+    transform: rotate(10deg);
+}
+
+/* Лапы */
+.paw {
+    position: absolute;
+    width: 12px;
+    height: 8px;
+    background: linear-gradient(135deg, #e6b17e, #c98f5f);
+    border-radius: 40%;
+    bottom: 10px;
+    animation: legMove 0.5s infinite alternate;
+}
+
+.pawFront {
+    left: 50px;
+}
+
+.pawBack {
+    left: 80px;
+    animation-delay: 0.25s;
+}
+
+/* Хвост */
+.tail {
+    position: absolute;
+    width: 30px;
+    height: 12px;
+    background: linear-gradient(135deg, #e6b17e, #c98f5f);
+    border-radius: 50%;
+    bottom: 20px;
+    left: 15px;
+    transform: rotate(-20deg);
+    animation: tailWag 1s infinite alternate;
+}
