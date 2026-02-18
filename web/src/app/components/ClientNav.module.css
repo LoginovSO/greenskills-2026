@@ -1,0 +1,36 @@
+/* ClientNav.module.css */
+.container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+/* Медиазапрос для мобильных */
+@media (max-width: 768px) {
+    .container {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    /* Скрываем текстовые подписи у ссылок в левом и правом меню */
+    .container :global(.ant-typography) {
+        display: none;
+    }
+
+    /* Скрываем текст внутри кнопки "Выйти" (оставляем иконку) */
+    .container :global(.ant-btn-text span:last-child) {
+        display: none;
+    }
+
+    /* Уменьшаем отступы вокруг иконок */
+    .container :global(.ant-space-item) {
+        margin-right: 8px !important;
+    }
+
+    /* Скрываем или уменьшаем приветствие */
+    .container :global(.ant-typography:first-child) {
+        display: none; /* можно заменить на font-size: 12px, если нужно оставить */
+    }
+}
