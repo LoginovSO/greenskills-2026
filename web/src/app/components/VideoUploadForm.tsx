@@ -14,6 +14,7 @@ import { VideoService } from "../../api/VideoService";
 const { Dragger } = Upload;
 
 const VideoUploadForm: React.FC = () => {
+  const limitMb = 500;
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [uploading, setUploading] = useState(false);
   const [formKey, setFormKey] = useState(Date.now());
@@ -79,7 +80,7 @@ const VideoUploadForm: React.FC = () => {
           return Upload.LIST_IGNORE;
         }
 
-        const isLessThanMB = file.size / 1024 / 1024 < 500; // todo ограничение размера файла!!!
+        const isLessThanMB = file.size / 1024 / 1024 < limitMb; // todo ограничение размера файла!!!
         if (!isLessThanMB) {
           message.error("Видео должно быть меньше 100MB!");
           return Upload.LIST_IGNORE;
@@ -159,7 +160,7 @@ const VideoUploadForm: React.FC = () => {
           <Form layout="vertical">
             <Form.Item
               label="Выберите видео файл"
-              help="Поддерживаются только MP4 файлы (макс. 100MB)"
+              help="Поддерживаются только MP4 файлы (макс. 500MB)"
             >
               <Dragger
                 key={formKey}
@@ -216,7 +217,7 @@ const VideoUploadForm: React.FC = () => {
                       Нажмите или перетащите видео для загрузки
                     </p>
                     <p className="ant-upload-hint">
-                      Поддерживаются только MP4 файлы (макс. 100MB)
+                      Поддерживаются только MP4 файлы (макс. {limitMb}MB)
                     </p>
                   </>
                 )}
