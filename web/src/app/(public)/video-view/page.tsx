@@ -47,6 +47,7 @@ interface ClipFile {
 
 interface ApiResponse<T> {
   success: boolean;
+  processingStatus: boolean;
   data?: T;
   error?: string;
   count?: number;
