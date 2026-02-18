@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import * as fs from 'fs';
 import * as path from 'path';
+import { mkdir } from 'fs/promises';
 
 @Injectable()
 export class VideoUploadService {
@@ -22,6 +23,12 @@ export class VideoUploadService {
 
     // Сохраняем файл
     await fs.promises.writeFile(filePath, file.buffer);
+
+    const dir = path.dirname(filePath);
+    const baseName = path.basename(filePath, path.extname(filePath)); // '1771422267739-3'
+    const folderPath = path.join(dir, baseName);
+    console.log('folderPath', folderPath);
+    await mkdir(folderPath);
 
     return {
       filename,
