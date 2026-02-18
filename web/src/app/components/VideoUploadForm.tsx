@@ -79,8 +79,8 @@ const VideoUploadForm: React.FC = () => {
           return Upload.LIST_IGNORE;
         }
 
-        const isLessThan100MB = file.size / 1024 / 1024 < 100; // todo ограничение размера файла!!!
-        if (!isLessThan100MB) {
+        const isLessThanMB = file.size / 1024 / 1024 < 500; // todo ограничение размера файла!!!
+        if (!isLessThanMB) {
           message.error("Видео должно быть меньше 100MB!");
           return Upload.LIST_IGNORE;
         }
