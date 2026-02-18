@@ -82,7 +82,7 @@ const VideoUploadForm: React.FC = () => {
 
         const isLessThanMB = file.size / 1024 / 1024 < limitMb; // todo ограничение размера файла!!!
         if (!isLessThanMB) {
-          message.error("Видео должно быть меньше 100MB!");
+          message.error(`Видео должно быть меньше ${limitMb} MB!`);
           return Upload.LIST_IGNORE;
         }
 
@@ -160,7 +160,7 @@ const VideoUploadForm: React.FC = () => {
           <Form layout="vertical">
             <Form.Item
               label="Выберите видео файл"
-              help="Поддерживаются только MP4 файлы (макс. 500MB)"
+              help={`Поддерживаются только MP4 файлы (макс. ${limitMb} MB)`}
             >
               <Dragger
                 key={formKey}

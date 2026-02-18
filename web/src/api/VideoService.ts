@@ -86,37 +86,6 @@ export class VideoService {
   }
 
   /**
-   * Получение информации о видео
-   * @param videoId - ID видео
-   */
-  static async getVideoInfo(videoId: string): Promise<VideoInfo> {
-    return apiClient.get(`/videos/${videoId}`);
-  }
-
-  /**
-   * Проверка статуса обработки видео
-   * @param taskId - ID задачи обработки
-   */
-  static async checkProcessingStatus(
-    taskId: string,
-  ): Promise<VideoProcessingStatus> {
-    return apiClient.get(`/videos/status/${taskId}`);
-  }
-
-  /**
-   * Получение списка видео
-   */
-  static async getVideos(params?: {
-    page?: number;
-    limit?: number;
-    projectId?: string;
-    status?: string;
-    search?: string;
-  }): Promise<VideoHistoryResponse> {
-    return apiClient.get("/videos", { params } as any);
-  }
-
-  /**
    * Удаление видео
    * @param videoId - ID видео
    */
@@ -127,14 +96,6 @@ export class VideoService {
   }
 
   /**
-   * Получение URL для просмотра видео
-   * @param videoId - ID видео
-   */
-  static async getVideoStreamUrl(videoId: string): Promise<{ url: string }> {
-    return apiClient.get(`/videos/${videoId}/stream`);
-  }
-
-  /**
    * Получение миниатюры видео
    * @param videoId - ID видео
    */
@@ -142,21 +103,5 @@ export class VideoService {
     return apiClient.get(`/videos/${videoId}/thumbnail`, {
       responseType: "blob",
     } as any);
-  }
-
-  /**
-   * Обновление метаданных видео
-   * @param videoId - ID видео
-   * @param metadata - Метаданные для обновления
-   */
-  static async updateVideoMetadata(
-    videoId: string,
-    metadata: {
-      title?: string;
-      description?: string;
-      tags?: string[];
-    },
-  ): Promise<VideoInfo> {
-    return apiClient.put(`/videos/${videoId}`, metadata);
   }
 }
