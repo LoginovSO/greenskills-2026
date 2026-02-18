@@ -56,6 +56,9 @@ interface ApiResponse<T> {
 const API_BASE_URL = "http://localhost:3001/video-viewer";
 
 export default function VideosPage() {
+  // Хук для message (заменяет статические вызовы)
+  const [messageApi, contextHolder] = message.useMessage();
+
   const [videos, setVideos] = useState<VideoFile[]>([]);
   const [loading, setLoading] = useState(true);
   const [clipsMap, setClipsMap] = useState<Record<string, ClipFile[]>>({});
@@ -79,15 +82,15 @@ export default function VideosPage() {
 
       if (data.success) {
         setVideos(data.data || []);
-        // После загрузки видео, загружаем клипы для каждого
         if (data.data) {
           data.data.forEach((video) => fetchClips(video.name));
         }
       } else {
-        message.error(data.error || "Ошибка при загрузке видео");
+        // Используем messageApi вместо статического message
+        messageApi.error(data.error || "Ошибка при загрузке видео");
       }
     } catch (error) {
-      message.error("Не удалось загрузить список видео");
+      messageApi.error("Не удалось загрузить список видео");
       console.error(error);
     } finally {
       setLoading(false);
@@ -162,247 +165,251 @@ export default function VideosPage() {
   };
 
   return (
-    <div style={{ padding: "24px", maxWidth: "1200px", margin: "0 auto" }}>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: "24px",
-        }}
-      >
-        <Title level={2}>
-          <Space>
-            <PlayCircleOutlined />
-            Видеофайлы
-          </Space>
-        </Title>
-        <Button icon={<ReloadOutlined />} onClick={fetchVideos}>
-          Обновить
-        </Button>
-      </div>
+    <>
+      {/* Контекст для message */}
+      {contextHolder}
+      <div style={{ padding: "24px", maxWidth: "1200px", margin: "0 auto" }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            marginBottom: "24px",
+          }}
+        >
+          <Title level={2}>
+            <Space>
+              <PlayCircleOutlined />
+              Видеофайлы
+            </Space>
+          </Title>
+          <Button icon={<ReloadOutlined />} onClick={fetchVideos}>
+            Обновить
+          </Button>
+        </div>
 
-      <Spin spinning={loading}>
-        {videos.length === 0 ? (
-          <Card>
-            <Text type="secondary">Нет видеофайлов</Text>
-          </Card>
-        ) : (
-          <Row gutter={[16, 16]}>
-            {videos.map((video) => {
-              const clips = clipsMap[video.name] || [];
-              const hasClips = clips.length > 0;
-              const loadingClipsForVideo = loadingClips[video.name] || false;
+        <Spin spinning={loading}>
+          {videos.length === 0 ? (
+            <Card>
+              <Text type="secondary">Нет видеофайлов</Text>
+            </Card>
+          ) : (
+            <Row gutter={[16, 16]}>
+              {videos.map((video) => {
+                const clips = clipsMap[video.name] || [];
+                const hasClips = clips.length > 0;
+                const loadingClipsForVideo = loadingClips[video.name] || false;
 
-              return (
-                <Col xs={24} sm={12} md={8} lg={6} key={video.name}>
-                  <Card
-                    hoverable
-                    cover={
-                      <div
-                        style={{
-                          height: "160px",
-                          background: "#f0f2f5",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          cursor: "pointer",
-                          position: "relative",
-                        }}
-                        onClick={() => handleVideoClick(video)}
-                      >
-                        <PlayCircleOutlined
-                          style={{ fontSize: "48px", color: "#1890ff" }}
-                        />
-                        {hasClips && (
-                          <Tag
-                            color="green"
-                            style={{
-                              position: "absolute",
-                              top: "8px",
-                              right: "8px",
-                              margin: 0,
-                            }}
-                          >
-                            {clips.length} клипов
-                          </Tag>
-                        )}
-                      </div>
-                    }
-                  >
-                    <Card.Meta
-                      title={
-                        <Text strong ellipsis style={{ fontSize: "14px" }}>
-                          {video.name}
-                        </Text>
-                      }
-                      description={
-                        <Space
-                          orientation="vertical"
-                          size="small"
-                          style={{ width: "100%" }}
+                return (
+                  <Col xs={24} sm={12} md={8} lg={6} key={video.name}>
+                    <Card
+                      hoverable
+                      cover={
+                        <div
+                          style={{
+                            height: "160px",
+                            background: "#f0f2f5",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            cursor: "pointer",
+                            position: "relative",
+                          }}
+                          onClick={() => handleVideoClick(video)}
                         >
-                          <Space wrap>
-                            <Tag icon={<FileOutlined />} color="blue">
-                              {video.sizeFormatted}
+                          <PlayCircleOutlined
+                            style={{ fontSize: "48px", color: "#1890ff" }}
+                          />
+                          {hasClips && (
+                            <Tag
+                              color="green"
+                              style={{
+                                position: "absolute",
+                                top: "8px",
+                                right: "8px",
+                                margin: 0,
+                              }}
+                            >
+                              {clips.length} клипов
                             </Tag>
-                            {hasClips && (
-                              <Tag icon={<ScissorOutlined />} color="green">
-                                {clips.length} клипов
-                              </Tag>
-                            )}
-                          </Space>
-                          <Text type="secondary" style={{ fontSize: "12px" }}>
-                            {formatDate(video.modifiedAt)}
-                          </Text>
-                        </Space>
+                          )}
+                        </div>
                       }
-                    />
-
-                    {/* Отображение клипов под видео */}
-                    {hasClips && (
-                      <div style={{ marginTop: "12px" }}>
-                        <Collapse
-                          size="small"
-                          bordered={false}
-                          style={{ background: "transparent" }}
-                        >
-                          <Panel
-                            header={
-                              <Space>
-                                <ScissorOutlined />
-                                <Text type="secondary">
-                                  Клипы ({clips.length})
-                                </Text>
-                              </Space>
-                            }
-                            key="1"
+                    >
+                      <Card.Meta
+                        title={
+                          <Text strong ellipsis style={{ fontSize: "14px" }}>
+                            {video.name}
+                          </Text>
+                        }
+                        description={
+                          <Space
+                            orientation="vertical"
+                            size="small"
+                            style={{ width: "100%" }}
                           >
-                            <Spin spinning={loadingClipsForVideo}>
-                              <List
-                                size="small"
-                                dataSource={clips}
-                                renderItem={(clip) => (
-                                  <List.Item
-                                    key={clip.name}
-                                    style={{
-                                      padding: "4px 0",
-                                      cursor: "pointer",
-                                      borderBottom: "1px solid #f0f0f0",
-                                    }}
-                                    onClick={() => handleClipClick(clip, video)}
-                                  >
-                                    <Space
-                                      direction="vertical"
-                                      size={0}
-                                      style={{ width: "100%" }}
+                            <Space wrap>
+                              <Tag icon={<FileOutlined />} color="blue">
+                                {video.sizeFormatted}
+                              </Tag>
+                              {hasClips && (
+                                <Tag icon={<ScissorOutlined />} color="green">
+                                  {clips.length} клипов
+                                </Tag>
+                              )}
+                            </Space>
+                            <Text type="secondary" style={{ fontSize: "12px" }}>
+                              {formatDate(video.modifiedAt)}
+                            </Text>
+                          </Space>
+                        }
+                      />
+
+                      {hasClips && (
+                        <div style={{ marginTop: "12px" }}>
+                          <Collapse
+                            size="small"
+                            bordered={false}
+                            style={{ background: "transparent" }}
+                          >
+                            <Panel
+                              header={
+                                <Space>
+                                  <ScissorOutlined />
+                                  <Text type="secondary">
+                                    Клипы ({clips.length})
+                                  </Text>
+                                </Space>
+                              }
+                              key="1"
+                            >
+                              <Spin spinning={loadingClipsForVideo}>
+                                <List
+                                  size="small"
+                                  dataSource={clips}
+                                  renderItem={(clip) => (
+                                    <List.Item
+                                      key={clip.name}
+                                      style={{
+                                        padding: "4px 0",
+                                        cursor: "pointer",
+                                        borderBottom: "1px solid #f0f0f0",
+                                      }}
+                                      onClick={() =>
+                                        handleClipClick(clip, video)
+                                      }
                                     >
                                       <Space
-                                        align="center"
-                                        style={{
-                                          width: "100%",
-                                          justifyContent: "space-between",
-                                        }}
+                                        orientation="vertical"
+                                        size={0}
+                                        style={{ width: "100%" }}
                                       >
-                                        <Space>
-                                          <PlayCircleOutlined
-                                            style={{
-                                              color: "#52c41a",
-                                              fontSize: "14px",
-                                            }}
-                                          />
-                                          <Text>Клип {clip.index}</Text>
+                                        <Space
+                                          align="center"
+                                          style={{
+                                            width: "100%",
+                                            justifyContent: "space-between",
+                                          }}
+                                        >
+                                          <Space>
+                                            <PlayCircleOutlined
+                                              style={{
+                                                color: "#52c41a",
+                                                fontSize: "14px",
+                                              }}
+                                            />
+                                            <Text>Клип {clip.index}</Text>
+                                          </Space>
+                                          <Tag color="blue">
+                                            {clip.sizeFormatted}
+                                          </Tag>
                                         </Space>
-                                        <Tag color="blue">
-                                          {clip.sizeFormatted}
-                                        </Tag>
                                       </Space>
-                                    </Space>
-                                  </List.Item>
-                                )}
-                              />
-                            </Spin>
-                          </Panel>
-                        </Collapse>
-                      </div>
-                    )}
-                  </Card>
-                </Col>
-              );
-            })}
-          </Row>
-        )}
-      </Spin>
+                                    </List.Item>
+                                  )}
+                                />
+                              </Spin>
+                            </Panel>
+                          </Collapse>
+                        </div>
+                      )}
+                    </Card>
+                  </Col>
+                );
+              })}
+            </Row>
+          )}
+        </Spin>
 
-      {/* Модальное окно для просмотра видео или клипа */}
-      <Modal
-        title={
-          <Space>
-            <PlayCircleOutlined />
-            {getModalTitle()}
-          </Space>
-        }
-        open={modalVisible}
-        onCancel={handleModalClose}
-        footer={null}
-        width={800}
-        destroyOnClose={true}
-      >
-        {(selectedVideo || selectedClip) && (
-          <div>
-            <div style={{ marginBottom: "16px" }}>
-              <video
-                ref={videoRef}
-                controls
-                autoPlay
+        <Modal
+          title={
+            <Space>
+              <PlayCircleOutlined />
+              {getModalTitle()}
+            </Space>
+          }
+          open={modalVisible}
+          onCancel={handleModalClose}
+          footer={null}
+          width={800}
+          destroyOnHidden={true}
+        >
+          {(selectedVideo || selectedClip) && (
+            <div>
+              <div style={{ marginBottom: "16px" }}>
+                <video
+                  ref={videoRef}
+                  controls
+                  autoPlay
+                  style={{
+                    width: "100%",
+                    maxHeight: "400px",
+                    background: "#000",
+                  }}
+                  crossOrigin="anonymous"
+                  key={getVideoSource()}
+                >
+                  <source src={getVideoSource()} type="video/mp4" />
+                  Ваш браузер не поддерживает видео тег.
+                </video>
+              </div>
+
+              <div
                 style={{
-                  width: "100%",
-                  maxHeight: "400px",
-                  background: "#000",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
                 }}
-                crossOrigin="anonymous"
-                key={getVideoSource()} // Важно для перезагрузки при смене видео
               >
-                <source src={getVideoSource()} type="video/mp4" />
-                Ваш браузер не поддерживает видео тег.
-              </video>
+                <Space>
+                  {modalType === "video" && selectedVideo && (
+                    <>
+                      <Tag color="blue">{selectedVideo.sizeFormatted}</Tag>
+                      <Text type="secondary">
+                        {formatDate(selectedVideo.modifiedAt)}
+                      </Text>
+                    </>
+                  )}
+                  {modalType === "clip" && selectedClip && (
+                    <>
+                      <Tag color="green">{selectedClip.sizeFormatted}</Tag>
+                      <Text type="secondary">Клип {selectedClip.index}</Text>
+                    </>
+                  )}
+                </Space>
+                <Button
+                  type="primary"
+                  icon={<DownloadOutlined />}
+                  href={getVideoSource()}
+                  target="_blank"
+                >
+                  Скачать
+                </Button>
+              </div>
             </div>
-
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-              }}
-            >
-              <Space>
-                {modalType === "video" && selectedVideo && (
-                  <>
-                    <Tag color="blue">{selectedVideo.sizeFormatted}</Tag>
-                    <Text type="secondary">
-                      {formatDate(selectedVideo.modifiedAt)}
-                    </Text>
-                  </>
-                )}
-                {modalType === "clip" && selectedClip && (
-                  <>
-                    <Tag color="green">{selectedClip.sizeFormatted}</Tag>
-                    <Text type="secondary">Клип {selectedClip.index}</Text>
-                  </>
-                )}
-              </Space>
-              <Button
-                type="primary"
-                icon={<DownloadOutlined />}
-                href={getVideoSource()}
-                target="_blank"
-              >
-                Скачать
-              </Button>
-            </div>
-          </div>
-        )}
-      </Modal>
-    </div>
+          )}
+        </Modal>
+      </div>
+    </>
   );
 }
