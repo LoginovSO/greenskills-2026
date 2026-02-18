@@ -1,0 +1,59 @@
+version: '3.8'
+
+# Определяем общие тома
+volumes:
+  shared-data:
+    driver: local
+  uploads-data:
+    driver: local
+
+services:
+  nestjs-app:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: production
+    container_name: nestjs-app
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - UPLOAD_PATH=/app/uploads
+      - SHARED_PATH=/app/shared
+    env_file:
+      - ./backend/.env
+    volumes:
+      - uploads-data:/app/uploads
+      - shared-data:/app/shared
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  nextjs-app:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+      target: runner
+    container_name: nextjs-app
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_API_URL=http://nestjs-app:3001
+      - NEXT_PUBLIC_UPLOADS_URL=http://nestjs-app:3001/uploads
+
+      - NEXT_PUBLIC_API_BASE_URL=http://localhost:3001  # для браузера
+      - API_INTERNAL_URL=http://nestjs-app:3001         # для сервера
+    volumes:
+      - uploads-data:/app/uploads
+      - shared-data:/app/shared
+    networks:
+      - app-network
+    depends_on:
+      - nestjs-app
+    restart: unless-stopped
+
+networks:
+  app-network:
+    driver: bridge
