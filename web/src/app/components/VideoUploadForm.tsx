@@ -111,7 +111,6 @@ const VideoUploadForm: React.FC = () => {
       <div
         style={{
           minHeight: "100vh",
-          background: "#f5f5f5",
           padding: "24px",
           display: "flex",
           justifyContent: "center",
