@@ -199,29 +199,6 @@ export class VideoViewerService {
       // кейс проверяем ли в папке файл result.json
       const fileResultExists = files.includes('result.json');
       console.log('fileResultExists', fileResultExists);
-      //
-      // // если нет то файл в процессе обработки
-      // if (fileResultExists === false) {
-      //   return {
-      //     processingStatus: true,
-      //     clips,
-      //   };
-      // }
-
-      // console.log('fileResultExists', fileResultExists);
-
-      // const resultFilePath = path.join(clipsFolder, 'result.json');
-      // const dataResultRaw = await fs.readFile(resultFilePath, 'utf-8');
-      // const dataResult = JSON.parse(dataResultRaw) as IResultJson;
-      // console.log('dataResult', dataResult);
-
-      // если есть fileResultExists и нет клипов то обработка завершена
-      // if (dataResult.success && dataResult.clips.length === 0) {
-      //   return {
-      //     processingStatus: false,
-      //     clips: [],
-      //   };
-      // }
 
       for (const file of files) {
         if (file.startsWith('clip_') && file.endsWith('.mp4')) {
@@ -240,12 +217,6 @@ export class VideoViewerService {
           const filePathJson = path.join(clipsFolder, `${fileName}.json`);
           const fileContent = await fs.readFile(filePathJson, 'utf-8');
           const metaClip = JSON.parse(fileContent) as IResultClip;
-          console.log('metaClip', metaClip);
-
-          // const dataResultMeta = dataResult.clips.find(
-          //   (clip) => clip.id === fileName,
-          // );
-          // this.logger.log(`dataResultMeta: ${dataResultMeta}`);
 
           clips.push({
             name: file,
