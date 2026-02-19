@@ -180,7 +180,10 @@ export class VideoViewerService {
       const filesRaw = await fs.readdir(clipsFolder);
       console.log('filesRaw', filesRaw);
 
-      const files = filesRaw.filter((file) => file !== 'userSearch.json');
+      const filteredFiles = filesRaw.filter(
+        (file) => file !== 'userSearch.json',
+      );
+      const files = filteredFiles.filter((file) => !file.endsWith('.lock'));
       console.log('files', files);
 
       const clips: ClipFileDto[] = [];
