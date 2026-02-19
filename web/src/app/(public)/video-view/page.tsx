@@ -504,7 +504,7 @@ export default function VideosPage() {
                             borderRadius: "4px",
                           }}
                         >
-                          <Text type="secondary">⚠️ Инцидентов не найдено</Text>
+                          <Text type="secondary">Инцидентов не найдено</Text>
                         </div>
                       )}
                     </Card>
@@ -587,7 +587,7 @@ export default function VideosPage() {
                 clipsProcessing[selectedVideo.name] === true && (
                   <Alert
                     message="Файл в обработке"
-                    description="Клипы для этого видео ещё не готовы и появятся позже."
+                    description="Идет поиск нцидентов...сервер трудится как может"
                     type="info"
                     showIcon
                     style={{ marginTop: 16 }}
