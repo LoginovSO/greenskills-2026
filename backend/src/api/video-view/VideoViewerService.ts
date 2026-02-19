@@ -10,6 +10,7 @@ export class ClipFileDto {
   sizeFormatted: string;
   index: number;
   videoName: string;
+  meta: IResultClip;
 }
 
 export class VideoFileDto {
@@ -19,6 +20,21 @@ export class VideoFileDto {
   sizeFormatted: string;
   createdAt: Date;
   modifiedAt: Date;
+}
+
+interface IResultClip {
+  id: string;
+  start: number;
+  end: number;
+  title: string;
+  description: string;
+  confidence: number;
+}
+
+interface IResultJson {
+  success: boolean;
+  isError: boolean;
+  clips: IResultClip[];
 }
 
 @Injectable()
@@ -138,7 +154,7 @@ export class VideoViewerService {
   }
 
   /**
-   * Получает список клипов для конкретного видео
+   * Получает список клипов для конкретного видео !!!!!!!!!!!!!!!!!!!!!!!!!!!
    */
   async getVideoClips(videoName: string): Promise<{
     processingStatus: boolean;
@@ -184,7 +200,7 @@ export class VideoViewerService {
 
       const resultFilePath = path.join(clipsFolder, 'result.json');
       const dataResultRaw = await fs.readFile(resultFilePath, 'utf-8');
-      const dataResult = JSON.parse(dataResultRaw) as any;
+      const dataResult = JSON.parse(dataResultRaw) as IResultJson;
       console.log('dataResult', dataResult);
 
       if (dataResult.success && dataResult.clips.length === 0) {
@@ -196,11 +212,21 @@ export class VideoViewerService {
 
       for (const file of files) {
         if (file.startsWith('clip_') && file.endsWith('.mp4')) {
+          this.logger.log(`Найден клип: ${file}`);
+
           const filePath = path.join(clipsFolder, file);
           const stat = await fs.stat(filePath);
 
           const match = file.match(/clip_(\d+)\.mp4/);
           const index = match ? parseInt(match[1], 10) : 0;
+
+          const fileName = path.parse(file).name;
+          this.logger.log(`fileName: ${fileName}`);
+
+          const dataResultMeta = dataResult.clips.find(
+            (clip) => clip.id === fileName,
+          );
+          this.logger.log(`dataResultMeta: ${dataResultMeta}`);
 
           clips.push({
             name: file,
@@ -209,9 +235,8 @@ export class VideoViewerService {
             sizeFormatted: this.formatFileSize(stat.size),
             index,
             videoName: decodedVideoName,
+            meta: dataResultMeta as any, // TODO: fix this !
           });
-
-          this.logger.log(`Найден клип: ${file}`);
         }
       }
 
