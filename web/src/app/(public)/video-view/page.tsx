@@ -52,7 +52,7 @@ interface ClipFile {
   sizeFormatted: string;
   index: number;
   videoName: string;
-  meta: IResultClip;
+  meta: IResultClip; // метаданные инцидента
 }
 
 interface ApiResponse<T> {
@@ -175,6 +175,17 @@ export default function VideosPage() {
       hour: "2-digit",
       minute: "2-digit",
     });
+  };
+
+  // Форматирование времени из секунд в MM:SS или HH:MM:SS
+  const formatTime = (seconds: number): string => {
+    const hrs = Math.floor(seconds / 3600);
+    const mins = Math.floor((seconds % 3600) / 60);
+    const secs = Math.floor(seconds % 60);
+    if (hrs > 0) {
+      return `${hrs.toString().padStart(2, "0")}:${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
+    }
+    return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
   };
 
   const getVideoSource = () => {
@@ -385,7 +396,7 @@ export default function VideosPage() {
                                               >
                                                 <Space
                                                   orientation="vertical"
-                                                  size={0}
+                                                  size={2}
                                                   style={{ width: "100%" }}
                                                 >
                                                   <Space
@@ -403,14 +414,62 @@ export default function VideosPage() {
                                                           fontSize: 14,
                                                         }}
                                                       />
-                                                      <Text>
-                                                        Клип {clip.index}
+                                                      <Text strong>
+                                                        {clip.meta?.title ||
+                                                          `Клип ${clip.index}`}
                                                       </Text>
                                                     </Space>
-                                                    <Tag color="blue">
-                                                      {clip.sizeFormatted}
-                                                    </Tag>
+                                                    <Space size={4}>
+                                                      {clip.meta?.confidence !==
+                                                        undefined && (
+                                                        <Tag color="gold">
+                                                          {Math.round(
+                                                            clip.meta
+                                                              .confidence * 100,
+                                                          )}
+                                                          %
+                                                        </Tag>
+                                                      )}
+                                                      <Tag color="blue">
+                                                        {clip.sizeFormatted}
+                                                      </Tag>
+                                                    </Space>
                                                   </Space>
+                                                  {clip.meta && (
+                                                    <div
+                                                      style={{
+                                                        fontSize: 12,
+                                                        color: "#8c8c8c",
+                                                        paddingLeft: 22,
+                                                      }}
+                                                    >
+                                                      {formatTime(
+                                                        clip.meta.start,
+                                                      )}{" "}
+                                                      —{" "}
+                                                      {formatTime(
+                                                        clip.meta.end,
+                                                      )}
+                                                      {clip.meta
+                                                        .description && (
+                                                        <span
+                                                          style={{
+                                                            marginLeft: 8,
+                                                          }}
+                                                        >
+                                                          •{" "}
+                                                          {clip.meta.description.substring(
+                                                            0,
+                                                            50,
+                                                          )}
+                                                          {clip.meta.description
+                                                            .length > 50
+                                                            ? "..."
+                                                            : ""}
+                                                        </span>
+                                                      )}
+                                                    </div>
+                                                  )}
                                                 </Space>
                                               </List.Item>
                                             )}
@@ -450,7 +509,7 @@ export default function VideosPage() {
                                             >
                                               <Space
                                                 orientation="vertical"
-                                                size={0}
+                                                size={2}
                                                 style={{ width: "100%" }}
                                               >
                                                 <Space
@@ -468,14 +527,59 @@ export default function VideosPage() {
                                                         fontSize: 14,
                                                       }}
                                                     />
-                                                    <Text>
-                                                      Клип {clip.index}
+                                                    <Text strong>
+                                                      {clip.meta?.title ||
+                                                        `Клип ${clip.index}`}
                                                     </Text>
                                                   </Space>
-                                                  <Tag color="blue">
-                                                    {clip.sizeFormatted}
-                                                  </Tag>
+                                                  <Space size={4}>
+                                                    {clip.meta?.confidence !==
+                                                      undefined && (
+                                                      <Tag color="gold">
+                                                        {Math.round(
+                                                          clip.meta.confidence *
+                                                            100,
+                                                        )}
+                                                        %
+                                                      </Tag>
+                                                    )}
+                                                    <Tag color="blue">
+                                                      {clip.sizeFormatted}
+                                                    </Tag>
+                                                  </Space>
                                                 </Space>
+                                                {clip.meta && (
+                                                  <div
+                                                    style={{
+                                                      fontSize: 12,
+                                                      color: "#8c8c8c",
+                                                      paddingLeft: 22,
+                                                    }}
+                                                  >
+                                                    {formatTime(
+                                                      clip.meta.start,
+                                                    )}{" "}
+                                                    —{" "}
+                                                    {formatTime(clip.meta.end)}
+                                                    {clip.meta.description && (
+                                                      <span
+                                                        style={{
+                                                          marginLeft: 8,
+                                                        }}
+                                                      >
+                                                        •{" "}
+                                                        {clip.meta.description.substring(
+                                                          0,
+                                                          50,
+                                                        )}
+                                                        {clip.meta.description
+                                                          .length > 50
+                                                          ? "..."
+                                                          : ""}
+                                                      </span>
+                                                    )}
+                                                  </div>
+                                                )}
                                               </Space>
                                             </List.Item>
                                           )}
