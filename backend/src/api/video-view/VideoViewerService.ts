@@ -198,29 +198,30 @@ export class VideoViewerService {
 
       // кейс проверяем ли в папке файл result.json
       const fileResultExists = files.includes('result.json');
-
-      // если нет то файл в процессе обработки
-      if (fileResultExists === false) {
-        return {
-          processingStatus: true,
-          clips,
-        };
-      }
-
       console.log('fileResultExists', fileResultExists);
+      //
+      // // если нет то файл в процессе обработки
+      // if (fileResultExists === false) {
+      //   return {
+      //     processingStatus: true,
+      //     clips,
+      //   };
+      // }
 
-      const resultFilePath = path.join(clipsFolder, 'result.json');
-      const dataResultRaw = await fs.readFile(resultFilePath, 'utf-8');
-      const dataResult = JSON.parse(dataResultRaw) as IResultJson;
-      console.log('dataResult', dataResult);
+      // console.log('fileResultExists', fileResultExists);
+
+      // const resultFilePath = path.join(clipsFolder, 'result.json');
+      // const dataResultRaw = await fs.readFile(resultFilePath, 'utf-8');
+      // const dataResult = JSON.parse(dataResultRaw) as IResultJson;
+      // console.log('dataResult', dataResult);
 
       // если есть fileResultExists и нет клипов то обработка завершена
-      if (dataResult.success && dataResult.clips.length === 0) {
-        return {
-          processingStatus: false,
-          clips: [],
-        };
-      }
+      // if (dataResult.success && dataResult.clips.length === 0) {
+      //   return {
+      //     processingStatus: false,
+      //     clips: [],
+      //   };
+      // }
 
       for (const file of files) {
         if (file.startsWith('clip_') && file.endsWith('.mp4')) {
@@ -235,10 +236,16 @@ export class VideoViewerService {
           const fileName = path.parse(file).name;
           this.logger.log(`fileName: ${fileName}`);
 
-          const dataResultMeta = dataResult.clips.find(
-            (clip) => clip.id === fileName,
-          );
-          this.logger.log(`dataResultMeta: ${dataResultMeta}`);
+          // подклеивем мету о видео
+          const filePathJson = path.join(clipsFolder, `${fileName}.json`);
+          const fileContent = await fs.readFile(filePathJson, 'utf-8');
+          const metaClip = JSON.parse(fileContent) as IResultClip;
+          console.log('metaClip', metaClip);
+
+          // const dataResultMeta = dataResult.clips.find(
+          //   (clip) => clip.id === fileName,
+          // );
+          // this.logger.log(`dataResultMeta: ${dataResultMeta}`);
 
           clips.push({
             name: file,
@@ -247,14 +254,14 @@ export class VideoViewerService {
             sizeFormatted: this.formatFileSize(stat.size),
             index,
             videoName: decodedVideoName,
-            meta: dataResultMeta!, // TODO: fix this !
+            meta: metaClip,
           });
         }
       }
 
       return {
         clips: clips.sort((a, b) => a.index - b.index),
-        processingStatus: false,
+        processingStatus: fileResultExists === false,
       };
     } catch (error) {
       if (error.code === 'ENOENT') {
