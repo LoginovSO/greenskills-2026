@@ -19,12 +19,13 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=3001
-      - UPLOAD_PATH=/app/uploads
+      - UPLOAD_PATH=/uploads/videos
       - SHARED_PATH=/app/shared
     env_file:
       - ./backend/.env
     volumes:
-      - ../../inbox:/uploads/videos
+      - /root/docker/project/inbox2:/usr/src/app/uploads/videos
+      - shared-data:/app/shared
     networks:
       - app-network
     restart: unless-stopped
@@ -42,10 +43,11 @@ services:
       - NEXT_PUBLIC_API_URL=http://nestjs-app:3001
       - NEXT_PUBLIC_UPLOADS_URL=http://nestjs-app:3001/uploads
 
-      - NEXT_PUBLIC_API_BASE_URL=http://localhost:3001  # для браузера
-      - API_INTERNAL_URL=http://nestjs-app:3001         # для сервера
+      - NEXT_PUBLIC_API_BASE_URL=http://45.80.129.31:3001   # для браузера
+      - API_INTERNAL_URL=http://nestjs-app:3001             # для сервера
     volumes:
-      - ../inbox:/app/inbox
+      - /root/docker/project/inbox2:/usr/src/app/uploads/videos
+      - shared-data:/app/shared
     networks:
       - app-network
     depends_on:

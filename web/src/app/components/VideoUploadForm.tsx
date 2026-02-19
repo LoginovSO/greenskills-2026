@@ -19,6 +19,7 @@ const VideoUploadForm: React.FC = () => {
   const [uploading, setUploading] = useState(false);
   const [formKey, setFormKey] = useState(Date.now());
   const isMounted = useRef(true);
+  const [userSearch, setUserSearch] = useState("");
 
   useEffect(() => {
     return () => {
