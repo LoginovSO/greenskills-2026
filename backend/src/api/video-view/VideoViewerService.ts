@@ -199,6 +199,14 @@ export class VideoViewerService {
       // кейс проверяем ли в папке файл result.json
       const fileResultExists = files.includes('result.json');
 
+      // если нет то файл в процессе обработки
+      if (fileResultExists === false) {
+        return {
+          processingStatus: true,
+          clips,
+        };
+      }
+
       console.log('fileResultExists', fileResultExists);
 
       const resultFilePath = path.join(clipsFolder, 'result.json');
@@ -206,6 +214,7 @@ export class VideoViewerService {
       const dataResult = JSON.parse(dataResultRaw) as IResultJson;
       console.log('dataResult', dataResult);
 
+      // если есть fileResultExists и нет клипов то обработка завершена
       if (dataResult.success && dataResult.clips.length === 0) {
         return {
           processingStatus: false,

@@ -441,6 +441,8 @@ export default function VideosPage() {
                                                         fontSize: 12,
                                                         color: "#8c8c8c",
                                                         paddingLeft: 22,
+                                                        whiteSpace: "normal",
+                                                        wordBreak: "break-word",
                                                       }}
                                                     >
                                                       {formatTime(
@@ -452,20 +454,13 @@ export default function VideosPage() {
                                                       )}
                                                       {clip.meta
                                                         .description && (
-                                                        <span
-                                                          style={{
-                                                            marginLeft: 8,
-                                                          }}
-                                                        >
+                                                        <span>
+                                                          {" "}
                                                           •{" "}
-                                                          {clip.meta.description.substring(
-                                                            0,
-                                                            50,
-                                                          )}
-                                                          {clip.meta.description
-                                                            .length > 50
-                                                            ? "..."
-                                                            : ""}
+                                                          {
+                                                            clip.meta
+                                                              .description
+                                                          }
                                                         </span>
                                                       )}
                                                     </div>
@@ -554,6 +549,8 @@ export default function VideosPage() {
                                                       fontSize: 12,
                                                       color: "#8c8c8c",
                                                       paddingLeft: 22,
+                                                      whiteSpace: "normal",
+                                                      wordBreak: "break-word",
                                                     }}
                                                   >
                                                     {formatTime(
@@ -562,20 +559,10 @@ export default function VideosPage() {
                                                     —{" "}
                                                     {formatTime(clip.meta.end)}
                                                     {clip.meta.description && (
-                                                      <span
-                                                        style={{
-                                                          marginLeft: 8,
-                                                        }}
-                                                      >
+                                                      <span>
+                                                        {" "}
                                                         •{" "}
-                                                        {clip.meta.description.substring(
-                                                          0,
-                                                          50,
-                                                        )}
-                                                        {clip.meta.description
-                                                          .length > 50
-                                                          ? "..."
-                                                          : ""}
+                                                        {clip.meta.description}
                                                       </span>
                                                     )}
                                                   </div>
