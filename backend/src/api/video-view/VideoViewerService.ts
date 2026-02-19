@@ -235,7 +235,7 @@ export class VideoViewerService {
             sizeFormatted: this.formatFileSize(stat.size),
             index,
             videoName: decodedVideoName,
-            meta: dataResultMeta as any, // TODO: fix this !
+            meta: dataResultMeta!, // TODO: fix this !
           });
         }
       }

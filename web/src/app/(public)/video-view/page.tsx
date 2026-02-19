@@ -14,7 +14,7 @@ import {
   Modal,
   Collapse,
   Alert,
-} from "antd"; // List больше не импортируем
+} from "antd";
 import {
   PlayCircleOutlined,
   FileOutlined,
@@ -201,6 +201,16 @@ export default function VideosPage() {
       hour: "2-digit",
       minute: "2-digit",
     });
+  };
+
+  // Форматирование времени из секунд в mm:ss или hh:mm:ss
+  const formatTime = (seconds: number) => {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = Math.floor(seconds % 60);
+    return h > 0
+      ? `${h}:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`
+      : `${m}:${s.toString().padStart(2, "0")}`;
   };
 
   const getVideoSource = () => {
@@ -397,39 +407,101 @@ export default function VideosPage() {
                                       if (processing === true && hasClips) {
                                         return (
                                           <>
-                                            {/* Заменяем List на кастомный список */}
                                             <div>
                                               {clips.map((clip) => (
                                                 <div
                                                   key={clip.name}
                                                   style={{
-                                                    padding: "4px 0",
+                                                    padding: "8px 0",
                                                     cursor: "pointer",
                                                     borderBottom:
                                                       "1px solid #f0f0f0",
-                                                    display: "flex",
-                                                    alignItems: "center",
-                                                    justifyContent:
-                                                      "space-between",
                                                   }}
                                                   onClick={() =>
                                                     handleClipClick(clip, video)
                                                   }
                                                 >
-                                                  <Space>
-                                                    <PlayCircleOutlined
-                                                      style={{
-                                                        color: "#52c41a",
-                                                        fontSize: "14px",
-                                                      }}
-                                                    />
-                                                    <Text>
-                                                      Клип {clip.index}
-                                                    </Text>
-                                                  </Space>
-                                                  <Tag color="blue">
-                                                    {clip.sizeFormatted}
-                                                  </Tag>
+                                                  {/* Основная строка: номер клипа и размер */}
+                                                  <div
+                                                    style={{
+                                                      display: "flex",
+                                                      justifyContent:
+                                                        "space-between",
+                                                      alignItems: "center",
+                                                      marginBottom: "4px",
+                                                    }}
+                                                  >
+                                                    <Space>
+                                                      <PlayCircleOutlined
+                                                        style={{
+                                                          color: "#52c41a",
+                                                          fontSize: "14px",
+                                                        }}
+                                                      />
+                                                      <Text strong>
+                                                        Клип {clip.index}
+                                                      </Text>
+                                                    </Space>
+                                                    <Tag color="blue">
+                                                      {clip.sizeFormatted}
+                                                    </Tag>
+                                                  </div>
+                                                  {/* Дополнительная информация из meta */}
+                                                  <div
+                                                    style={{
+                                                      fontSize: "12px",
+                                                      color: "#666",
+                                                      display: "flex",
+                                                      flexWrap: "wrap",
+                                                      gap: "4px 8px",
+                                                    }}
+                                                  >
+                                                    <span>
+                                                      ⏱️{" "}
+                                                      {formatTime(
+                                                        clip.meta.start,
+                                                      )}{" "}
+                                                      -{" "}
+                                                      {formatTime(
+                                                        clip.meta.end,
+                                                      )}
+                                                    </span>
+                                                    {clip.meta.confidence && (
+                                                      <Tag
+                                                        color="purple"
+                                                        style={{
+                                                          fontSize: "11px",
+                                                          margin: 0,
+                                                        }}
+                                                      >
+                                                        {(
+                                                          clip.meta.confidence *
+                                                          100
+                                                        ).toFixed(0)}
+                                                        %
+                                                      </Tag>
+                                                    )}
+                                                    {clip.meta.title && (
+                                                      <span>
+                                                        📌 {clip.meta.title}
+                                                      </span>
+                                                    )}
+                                                    {clip.meta.description && (
+                                                      <span
+                                                        style={{
+                                                          color: "#999",
+                                                        }}
+                                                      >
+                                                        —{" "}
+                                                        {clip.meta.description.substring(
+                                                          0,
+                                                          20,
+                                                        )}
+                                                        {clip.meta.description
+                                                          .length > 20 && "..."}
+                                                      </span>
+                                                    )}
+                                                  </div>
                                                 </div>
                                               ))}
                                             </div>
@@ -455,31 +527,92 @@ export default function VideosPage() {
                                               <div
                                                 key={clip.name}
                                                 style={{
-                                                  padding: "4px 0",
+                                                  padding: "8px 0",
                                                   cursor: "pointer",
                                                   borderBottom:
                                                     "1px solid #f0f0f0",
-                                                  display: "flex",
-                                                  alignItems: "center",
-                                                  justifyContent:
-                                                    "space-between",
                                                 }}
                                                 onClick={() =>
                                                   handleClipClick(clip, video)
                                                 }
                                               >
-                                                <Space>
-                                                  <PlayCircleOutlined
-                                                    style={{
-                                                      color: "#52c41a",
-                                                      fontSize: "14px",
-                                                    }}
-                                                  />
-                                                  <Text>Клип {clip.index}</Text>
-                                                </Space>
-                                                <Tag color="blue">
-                                                  {clip.sizeFormatted}
-                                                </Tag>
+                                                {/* Основная строка: номер клипа и размер */}
+                                                <div
+                                                  style={{
+                                                    display: "flex",
+                                                    justifyContent:
+                                                      "space-between",
+                                                    alignItems: "center",
+                                                    marginBottom: "4px",
+                                                  }}
+                                                >
+                                                  <Space>
+                                                    <PlayCircleOutlined
+                                                      style={{
+                                                        color: "#52c41a",
+                                                        fontSize: "14px",
+                                                      }}
+                                                    />
+                                                    <Text strong>
+                                                      Клип {clip.index}
+                                                    </Text>
+                                                  </Space>
+                                                  <Tag color="blue">
+                                                    {clip.sizeFormatted}
+                                                  </Tag>
+                                                </div>
+                                                {/* Дополнительная информация из meta */}
+                                                <div
+                                                  style={{
+                                                    fontSize: "12px",
+                                                    color: "#666",
+                                                    display: "flex",
+                                                    flexWrap: "wrap",
+                                                    gap: "4px 8px",
+                                                  }}
+                                                >
+                                                  <span>
+                                                    ⏱️{" "}
+                                                    {formatTime(
+                                                      clip.meta.start,
+                                                    )}{" "}
+                                                    -{" "}
+                                                    {formatTime(clip.meta.end)}
+                                                  </span>
+                                                  {clip.meta.confidence && (
+                                                    <Tag
+                                                      color="purple"
+                                                      style={{
+                                                        fontSize: "11px",
+                                                        margin: 0,
+                                                      }}
+                                                    >
+                                                      {(
+                                                        clip.meta.confidence *
+                                                        100
+                                                      ).toFixed(0)}
+                                                      %
+                                                    </Tag>
+                                                  )}
+                                                  {clip.meta.title && (
+                                                    <span>
+                                                      📌 {clip.meta.title}
+                                                    </span>
+                                                  )}
+                                                  {clip.meta.description && (
+                                                    <span
+                                                      style={{ color: "#999" }}
+                                                    >
+                                                      —{" "}
+                                                      {clip.meta.description.substring(
+                                                        0,
+                                                        20,
+                                                      )}
+                                                      {clip.meta.description
+                                                        .length > 20 && "..."}
+                                                    </span>
+                                                  )}
+                                                </div>
                                               </div>
                                             ))}
                                           </div>
