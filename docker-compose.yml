@@ -24,7 +24,7 @@ services:
     env_file:
       - ./backend/.env
     volumes:
-      - /root/docker/project/inbox2:/usr/src/app/uploads/videos
+      - /root/docker/project/inbox:/usr/src/app/uploads/videos
       - shared-data:/app/shared
     networks:
       - app-network
@@ -46,7 +46,7 @@ services:
       - NEXT_PUBLIC_API_BASE_URL=http://45.80.129.31:3001   # для браузера
       - API_INTERNAL_URL=http://nestjs-app:3001             # для сервера
     volumes:
-      - /root/docker/project/inbox2:/usr/src/app/uploads/videos
+      - /root/docker/project/inbox:/usr/src/app/uploads/videos
       - shared-data:/app/shared
     networks:
       - app-network
