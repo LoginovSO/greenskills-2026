@@ -682,7 +682,7 @@ export default function VideosPage() {
                   href={getVideoSource()}
                   target="_blank"
                 >
-                  Скачать
+                  Скачать.
                 </Button>
               </div>
 
