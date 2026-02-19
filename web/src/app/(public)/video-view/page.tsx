@@ -91,13 +91,14 @@ export default function VideosPage() {
   useEffect(() => {
     const pollProcessingVideos = () => {
       videos.forEach((video) => {
+        // Проверяем, что видео в обработке и не идёт фоновая загрузка
         if (clipsProcessing[video.name] && !loadingClips[video.name]) {
-          fetchClips(video.name);
+          fetchClips(video.name, true); // true — фоновый режим (без спиннера)
         }
       });
     };
 
-    const intervalId = setInterval(pollProcessingVideos, 3000);
+    const intervalId = setInterval(pollProcessingVideos, 5000);
     return () => clearInterval(intervalId);
   }, [videos, clipsProcessing, loadingClips]);
 
@@ -110,7 +111,7 @@ export default function VideosPage() {
       if (data.success) {
         setVideos(data.data || []);
         if (data.data) {
-          data.data.forEach((video) => fetchClips(video.name));
+          data.data.forEach((video) => fetchClips(video.name, false));
         }
       } else {
         messageApi.error(data.error || "Ошибка при загрузке видео");
@@ -123,8 +124,12 @@ export default function VideosPage() {
     }
   };
 
-  const fetchClips = async (videoName: string) => {
-    setLoadingClips((prev) => ({ ...prev, [videoName]: true }));
+  const fetchClips = async (videoName: string, isBackground = false) => {
+    // Для фоновых запросов не показываем спиннер, но блокируем повторные вызовы через loadingClips
+    if (!isBackground) {
+      setLoadingClips((prev) => ({ ...prev, [videoName]: true }));
+    }
+
     try {
       const response = await fetch(
         `${API_BASE_URL}/clips/${encodeURIComponent(videoName)}`,
@@ -132,7 +137,33 @@ export default function VideosPage() {
       const data: ApiResponse<ClipFile[]> = await response.json();
 
       if (data.success) {
-        setClipsMap((prev) => ({ ...prev, [videoName]: data.data || [] }));
+        // Обновляем список клипов, сохраняя старые объекты и добавляя только новые
+        setClipsMap((prev) => {
+          const existingClips = prev[videoName] || [];
+          const newClips = data.data || [];
+
+          // Создаём Map на основе существующих клипов (ключ — имя файла)
+          const clipsMapByName = new Map<string, ClipFile>();
+          existingClips.forEach((clip) => clipsMapByName.set(clip.name, clip));
+
+          // Добавляем новые клипы, которых ещё не было
+          newClips.forEach((clip) => {
+            if (!clipsMapByName.has(clip.name)) {
+              clipsMapByName.set(clip.name, clip);
+            }
+          });
+
+          // Преобразуем обратно в массив и сортируем по индексу
+          const mergedClips = Array.from(clipsMapByName.values()).sort(
+            (a, b) => a.index - b.index,
+          );
+
+          return {
+            ...prev,
+            [videoName]: mergedClips,
+          };
+        });
+
         setClipsProcessing((prev) => ({
           ...prev,
           [videoName]: data.processingStatus,
@@ -141,7 +172,16 @@ export default function VideosPage() {
     } catch (error) {
       console.error(`Ошибка при загрузке клипов для ${videoName}:`, error);
     } finally {
-      setLoadingClips((prev) => ({ ...prev, [videoName]: false }));
+      if (!isBackground) {
+        setLoadingClips((prev) => ({ ...prev, [videoName]: false }));
+      }
+      // В фоновом режиме не сбрасываем loadingClips, чтобы не запускать новые фоновые запросы до завершения текущего
+      // Но при этом фоновый запрос всё равно держит loadingClips[videoName] = true, что блокирует следующие.
+      // Нам нужно, чтобы после фонового запроса loadingClips снова стало false, чтобы интервал мог запустить следующий.
+      // Поэтому для фоновых тоже нужно сбрасывать loadingClips.
+      if (isBackground) {
+        setLoadingClips((prev) => ({ ...prev, [videoName]: false }));
+      }
     }
   };
 
@@ -150,7 +190,7 @@ export default function VideosPage() {
     setSelectedClip(null);
     setModalType("video");
     setModalVisible(true);
-    fetchClips(video.name);
+    fetchClips(video.name, false); // явная загрузка со спиннером
   };
 
   const handleClipClick = (clip: ClipFile, video: VideoFile) => {
@@ -340,16 +380,16 @@ export default function VideosPage() {
                               <Panel
                                 header={
                                   <Space>
-                                    {loadingClipsForVideo && (
-                                      <LoadingOutlined />
-                                    )}
-                                    {processing === true &&
-                                      hasClips &&
-                                      !loadingClipsForVideo && (
-                                        <LoadingOutlined />
-                                      )}
+                                    {loadingClipsForVideo &&
+                                      clips.length === 0 && <LoadingOutlined />}
+                                    {/*{processing === true &&*/}
+                                    {/*  hasClips &&*/}
+                                    {/*  !loadingClipsForVideo && (*/}
+                                    {/*    <LoadingOutlined />*/}
+                                    {/*  )}*/}
                                     <Text type="secondary">
-                                      {loadingClipsForVideo
+                                      {loadingClipsForVideo &&
+                                      clips.length === 0
                                         ? "Загрузка..."
                                         : processing === true && hasClips
                                           ? `Найдено инцидентов (${clips.length})`
@@ -359,25 +399,248 @@ export default function VideosPage() {
                                 }
                                 key="1"
                               >
-                                <Spin spinning={loadingClipsForVideo}>
-                                  {(() => {
-                                    if (loadingClipsForVideo) {
-                                      return (
-                                        <div
-                                          style={{
-                                            textAlign: "center",
-                                            padding: 8,
-                                          }}
-                                        >
-                                          <Text type="secondary">
-                                            Загрузка...
-                                          </Text>
-                                        </div>
-                                      );
-                                    }
-                                    if (processing === true && hasClips) {
-                                      return (
-                                        <>
+                                {/* Спиннер показываем только при первой загрузке (когда клипов ещё нет) */}
+                                {loadingClipsForVideo && clips.length === 0 ? (
+                                  <div
+                                    style={{
+                                      textAlign: "center",
+                                      padding: 8,
+                                    }}
+                                  >
+                                    <Spin />
+                                  </div>
+                                ) : (
+                                  <>
+                                    {(() => {
+                                      if (
+                                        loadingClipsForVideo &&
+                                        clips.length > 0
+                                      ) {
+                                        // Фоновая загрузка — показываем список и маленький индикатор
+                                        return (
+                                          <>
+                                            <List
+                                              size="small"
+                                              dataSource={clips}
+                                              renderItem={(clip) => (
+                                                <List.Item
+                                                  key={clip.name}
+                                                  style={{
+                                                    padding: "4px 0",
+                                                    cursor: "pointer",
+                                                    borderBottom:
+                                                      "1px solid #f0f0f0",
+                                                  }}
+                                                  onClick={() =>
+                                                    handleClipClick(clip, video)
+                                                  }
+                                                >
+                                                  <Space
+                                                    orientation="vertical"
+                                                    size={2}
+                                                    style={{ width: "100%" }}
+                                                  >
+                                                    <Space
+                                                      align="center"
+                                                      style={{
+                                                        width: "100%",
+                                                        justifyContent:
+                                                          "space-between",
+                                                      }}
+                                                    >
+                                                      <Space>
+                                                        <PlayCircleOutlined
+                                                          style={{
+                                                            color: "#52c41a",
+                                                            fontSize: 14,
+                                                          }}
+                                                        />
+                                                        <Text strong>
+                                                          {clip.meta?.title ||
+                                                            `Клип ${clip.index}`}
+                                                        </Text>
+                                                      </Space>
+                                                      <Space size={4}>
+                                                        {clip.meta
+                                                          ?.confidence !==
+                                                          undefined && (
+                                                          <Tag color="gold">
+                                                            {Math.round(
+                                                              clip.meta
+                                                                .confidence *
+                                                                100,
+                                                            )}
+                                                            %
+                                                          </Tag>
+                                                        )}
+                                                        <Tag color="blue">
+                                                          {clip.sizeFormatted}
+                                                        </Tag>
+                                                      </Space>
+                                                    </Space>
+                                                    {clip.meta && (
+                                                      <div
+                                                        style={{
+                                                          fontSize: 14,
+                                                          color: "#8c8c8c",
+                                                          paddingLeft: 22,
+                                                          whiteSpace: "normal",
+                                                          wordBreak:
+                                                            "break-word",
+                                                        }}
+                                                      >
+                                                        {formatTime(
+                                                          clip.meta.start,
+                                                        )}{" "}
+                                                        —{" "}
+                                                        {formatTime(
+                                                          clip.meta.end,
+                                                        )}
+                                                        {clip.meta
+                                                          .description && (
+                                                          <span>
+                                                            {" "}
+                                                            •{" "}
+                                                            {
+                                                              clip.meta
+                                                                .description
+                                                            }
+                                                          </span>
+                                                        )}
+                                                      </div>
+                                                    )}
+                                                  </Space>
+                                                </List.Item>
+                                              )}
+                                            />
+                                            <div
+                                              style={{
+                                                marginTop: 8,
+                                                textAlign: "center",
+                                              }}
+                                            >
+                                              <Text type="secondary" italic>
+                                                <LoadingOutlined />{" "}
+                                                Обновление...
+                                              </Text>
+                                            </div>
+                                          </>
+                                        );
+                                      }
+                                      if (processing === true && hasClips) {
+                                        return (
+                                          <>
+                                            <List
+                                              size="small"
+                                              dataSource={clips}
+                                              renderItem={(clip) => (
+                                                <List.Item
+                                                  key={clip.name}
+                                                  style={{
+                                                    padding: "4px 0",
+                                                    cursor: "pointer",
+                                                    borderBottom:
+                                                      "1px solid #f0f0f0",
+                                                  }}
+                                                  onClick={() =>
+                                                    handleClipClick(clip, video)
+                                                  }
+                                                >
+                                                  <Space
+                                                    orientation="vertical"
+                                                    size={2}
+                                                    style={{ width: "100%" }}
+                                                  >
+                                                    <Space
+                                                      align="center"
+                                                      style={{
+                                                        width: "100%",
+                                                        justifyContent:
+                                                          "space-between",
+                                                      }}
+                                                    >
+                                                      <Space>
+                                                        <PlayCircleOutlined
+                                                          style={{
+                                                            color: "#52c41a",
+                                                            fontSize: 14,
+                                                          }}
+                                                        />
+                                                        <Text strong>
+                                                          {clip.meta?.title ||
+                                                            `Клип ${clip.index}`}
+                                                        </Text>
+                                                      </Space>
+                                                      <Space size={4}>
+                                                        {clip.meta
+                                                          ?.confidence !==
+                                                          undefined && (
+                                                          <Tag color="gold">
+                                                            {Math.round(
+                                                              clip.meta
+                                                                .confidence *
+                                                                100,
+                                                            )}
+                                                            %
+                                                          </Tag>
+                                                        )}
+                                                        <Tag color="blue">
+                                                          {clip.sizeFormatted}
+                                                        </Tag>
+                                                      </Space>
+                                                    </Space>
+                                                    {clip.meta && (
+                                                      <div
+                                                        style={{
+                                                          fontSize: 14,
+                                                          color: "#8c8c8c",
+                                                          paddingLeft: 22,
+                                                          whiteSpace: "normal",
+                                                          wordBreak:
+                                                            "break-word",
+                                                        }}
+                                                      >
+                                                        {formatTime(
+                                                          clip.meta.start,
+                                                        )}{" "}
+                                                        —{" "}
+                                                        {formatTime(
+                                                          clip.meta.end,
+                                                        )}
+                                                        {clip.meta
+                                                          .description && (
+                                                          <span>
+                                                            {" "}
+                                                            •{" "}
+                                                            {
+                                                              clip.meta
+                                                                .description
+                                                            }
+                                                          </span>
+                                                        )}
+                                                      </div>
+                                                    )}
+                                                  </Space>
+                                                </List.Item>
+                                              )}
+                                            />
+                                            <div
+                                              style={{
+                                                marginTop: 8,
+                                                textAlign: "center",
+                                              }}
+                                            >
+                                              <Text type="secondary" italic>
+                                                <LoadingOutlined /> Идёт
+                                                обработка, новые инциденты могут
+                                                появиться позже.
+                                              </Text>
+                                            </div>
+                                          </>
+                                        );
+                                      }
+                                      if (processing === false && hasClips) {
+                                        return (
                                           <List
                                             size="small"
                                             dataSource={clips}
@@ -438,7 +701,7 @@ export default function VideosPage() {
                                                   {clip.meta && (
                                                     <div
                                                       style={{
-                                                        fontSize: 12,
+                                                        fontSize: 14,
                                                         color: "#8c8c8c",
                                                         paddingLeft: 22,
                                                         whiteSpace: "normal",
@@ -469,113 +732,12 @@ export default function VideosPage() {
                                               </List.Item>
                                             )}
                                           />
-                                          <div
-                                            style={{
-                                              marginTop: 8,
-                                              textAlign: "center",
-                                            }}
-                                          >
-                                            <Text type="secondary" italic>
-                                              <LoadingOutlined /> Идёт
-                                              обработка, новые инциденты могут
-                                              появиться позже.
-                                            </Text>
-                                          </div>
-                                        </>
-                                      );
-                                    }
-                                    if (processing === false && hasClips) {
-                                      return (
-                                        <List
-                                          size="small"
-                                          dataSource={clips}
-                                          renderItem={(clip) => (
-                                            <List.Item
-                                              key={clip.name}
-                                              style={{
-                                                padding: "4px 0",
-                                                cursor: "pointer",
-                                                borderBottom:
-                                                  "1px solid #f0f0f0",
-                                              }}
-                                              onClick={() =>
-                                                handleClipClick(clip, video)
-                                              }
-                                            >
-                                              <Space
-                                                orientation="vertical"
-                                                size={2}
-                                                style={{ width: "100%" }}
-                                              >
-                                                <Space
-                                                  align="center"
-                                                  style={{
-                                                    width: "100%",
-                                                    justifyContent:
-                                                      "space-between",
-                                                  }}
-                                                >
-                                                  <Space>
-                                                    <PlayCircleOutlined
-                                                      style={{
-                                                        color: "#52c41a",
-                                                        fontSize: 14,
-                                                      }}
-                                                    />
-                                                    <Text strong>
-                                                      {clip.meta?.title ||
-                                                        `Клип ${clip.index}`}
-                                                    </Text>
-                                                  </Space>
-                                                  <Space size={4}>
-                                                    {clip.meta?.confidence !==
-                                                      undefined && (
-                                                      <Tag color="gold">
-                                                        {Math.round(
-                                                          clip.meta.confidence *
-                                                            100,
-                                                        )}
-                                                        %
-                                                      </Tag>
-                                                    )}
-                                                    <Tag color="blue">
-                                                      {clip.sizeFormatted}
-                                                    </Tag>
-                                                  </Space>
-                                                </Space>
-                                                {clip.meta && (
-                                                  <div
-                                                    style={{
-                                                      fontSize: 12,
-                                                      color: "#8c8c8c",
-                                                      paddingLeft: 22,
-                                                      whiteSpace: "normal",
-                                                      wordBreak: "break-word",
-                                                    }}
-                                                  >
-                                                    {formatTime(
-                                                      clip.meta.start,
-                                                    )}{" "}
-                                                    —{" "}
-                                                    {formatTime(clip.meta.end)}
-                                                    {clip.meta.description && (
-                                                      <span>
-                                                        {" "}
-                                                        •{" "}
-                                                        {clip.meta.description}
-                                                      </span>
-                                                    )}
-                                                  </div>
-                                                )}
-                                              </Space>
-                                            </List.Item>
-                                          )}
-                                        />
-                                      );
-                                    }
-                                    return null;
-                                  })()}
-                                </Spin>
+                                        );
+                                      }
+                                      return null;
+                                    })()}
+                                  </>
+                                )}
                               </Panel>
                             </Collapse>
                           </div>
