@@ -163,12 +163,32 @@ export class VideoViewerService {
       await fs.access(clipsFolder);
       const files = await fs.readdir(clipsFolder);
 
+      console.log('files', files);
+
       const clips: ClipFileDto[] = [];
 
+      // если папка пустая то файл в процессе обработки
       if (files.length === 0) {
         return {
           processingStatus: true,
           clips,
+        };
+      }
+
+      // кейс проверяем ли в папке файл result.json
+      const fileResultExists = files.includes('result.json');
+
+      console.log('fileResultExists', fileResultExists);
+
+      const resultFilePath = path.join(clipsFolder, 'result.json');
+      const dataResultRaw = await fs.readFile(resultFilePath, 'utf-8');
+      const dataResult = JSON.parse(dataResultRaw) as any;
+      console.log('dataResult', dataResult);
+
+      if (dataResult.success && dataResult.clips.length === 0) {
+        return {
+          processingStatus: false,
+          clips: [],
         };
       }
 

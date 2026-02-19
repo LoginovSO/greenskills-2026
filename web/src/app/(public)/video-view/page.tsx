@@ -207,8 +207,20 @@ export default function VideosPage() {
               {videos.map((video) => {
                 const clips = clipsMap[video.name] || [];
                 const hasClips = clips.length > 0;
-                const processing = clipsProcessing[video.name] || false;
+                const processing = clipsProcessing[video.name];
                 const loadingClipsForVideo = loadingClips[video.name] || false;
+
+                // Определяем, что показывать под мета-информацией
+                const showCollapse =
+                  loadingClipsForVideo ||
+                  (processing === false && hasClips) ||
+                  (processing === true && hasClips);
+
+                const showProcessingWithoutClips =
+                  processing === true && !hasClips && !loadingClipsForVideo;
+
+                const showNoIncidents =
+                  processing === false && !hasClips && !loadingClipsForVideo;
 
                 return (
                   <Col xs={24} sm={12} md={8} lg={6} key={video.name}>
@@ -230,9 +242,10 @@ export default function VideosPage() {
                           <PlayCircleOutlined
                             style={{ fontSize: "48px", color: "#1890ff" }}
                           />
-                          {(hasClips || processing) && (
+                          {/* Тег на обложке: если processing = true — оранжевый "В обработке", иначе если есть клипы — зелёный счётчик */}
+                          {(processing === true || hasClips) && (
                             <Tag
-                              color={processing ? "orange" : "green"}
+                              color={processing === true ? "orange" : "green"}
                               style={{
                                 position: "absolute",
                                 top: "8px",
@@ -240,9 +253,9 @@ export default function VideosPage() {
                                 margin: 0,
                               }}
                             >
-                              {processing
+                              {processing === true
                                 ? "В обработке"
-                                : `${clips.length} клипов`}
+                                : `${clips.length} инцидентов`}
                             </Tag>
                           )}
                         </div>
@@ -264,20 +277,22 @@ export default function VideosPage() {
                               <Tag icon={<FileOutlined />} color="blue">
                                 {video.sizeFormatted}
                               </Tag>
-                              {(hasClips || processing) && (
+                              {(processing === true || hasClips) && (
                                 <Tag
                                   icon={
-                                    processing ? (
+                                    processing === true ? (
                                       <LoadingOutlined />
                                     ) : (
                                       <ScissorOutlined />
                                     )
                                   }
-                                  color={processing ? "orange" : "green"}
+                                  color={
+                                    processing === true ? "orange" : "green"
+                                  }
                                 >
-                                  {processing
+                                  {processing === true
                                     ? "Обработка"
-                                    : `${clips.length} клипов`}
+                                    : `${clips.length} инцидентов`}
                                 </Tag>
                               )}
                             </Space>
@@ -288,7 +303,10 @@ export default function VideosPage() {
                         }
                       />
 
-                      {(hasClips || processing) && (
+                      {/* Блок под мета-информацией */}
+
+                      {/* Случай: загрузка или есть клипы (с любым статусом обработки) — показываем Collapse */}
+                      {showCollapse && (
                         <div style={{ marginTop: "12px" }}>
                           <Collapse
                             size="small"
@@ -298,91 +316,194 @@ export default function VideosPage() {
                             <Panel
                               header={
                                 <Space>
-                                  {processing && <LoadingOutlined />}
-                                  <ScissorOutlined />
+                                  {loadingClipsForVideo && <LoadingOutlined />}
+                                  {processing === true &&
+                                    hasClips &&
+                                    !loadingClipsForVideo && (
+                                      <LoadingOutlined />
+                                    )}
                                   <Text type="secondary">
-                                    {processing
-                                      ? "обработка..."
-                                      : `(${clips.length})`}
+                                    {loadingClipsForVideo
+                                      ? "Загрузка..."
+                                      : processing === true && hasClips
+                                        ? `Найдено инцидентов (${clips.length})`
+                                        : `Найдено инцидентов (${clips.length})`}
                                   </Text>
                                 </Space>
                               }
                               key="1"
                             >
                               <Spin spinning={loadingClipsForVideo}>
-                                {processing && clips.length === 0 ? (
-                                  <div
-                                    style={{
-                                      textAlign: "center",
-                                      padding: "8px",
-                                    }}
-                                  >
-                                    <Text type="secondary">в обработке...</Text>
-                                  </div>
-                                ) : (
-                                  <>
-                                    <List
-                                      size="small"
-                                      dataSource={clips}
-                                      renderItem={(clip) => (
-                                        <List.Item
-                                          key={clip.name}
-                                          style={{
-                                            padding: "4px 0",
-                                            cursor: "pointer",
-                                            borderBottom: "1px solid #f0f0f0",
-                                          }}
-                                          onClick={() =>
-                                            handleClipClick(clip, video)
-                                          }
-                                        >
-                                          <Space
-                                            orientation="vertical"
-                                            size={0}
-                                            style={{ width: "100%" }}
-                                          >
-                                            <Space
-                                              align="center"
-                                              style={{
-                                                width: "100%",
-                                                justifyContent: "space-between",
-                                              }}
-                                            >
-                                              <Space>
-                                                <PlayCircleOutlined
-                                                  style={{
-                                                    color: "#52c41a",
-                                                    fontSize: "14px",
-                                                  }}
-                                                />
-                                                <Text>Клип {clip.index}</Text>
-                                              </Space>
-                                              <Tag color="blue">
-                                                {clip.sizeFormatted}
-                                              </Tag>
-                                            </Space>
-                                          </Space>
-                                        </List.Item>
-                                      )}
-                                    />
-                                    {processing && clips.length > 0 && (
+                                {(() => {
+                                  if (loadingClipsForVideo) {
+                                    return (
                                       <div
                                         style={{
-                                          marginTop: 8,
                                           textAlign: "center",
+                                          padding: "8px",
                                         }}
                                       >
-                                        <Text type="secondary" italic>
-                                          <LoadingOutlined /> Идёт обработка,
-                                          новые клипы могут появиться позже.
+                                        <Text type="secondary">
+                                          Загрузка...
                                         </Text>
                                       </div>
-                                    )}
-                                  </>
-                                )}
+                                    );
+                                  }
+                                  if (processing === true && hasClips) {
+                                    // Показываем список и предупреждение, что обработка ещё идёт
+                                    return (
+                                      <>
+                                        <List
+                                          size="small"
+                                          dataSource={clips}
+                                          renderItem={(clip) => (
+                                            <List.Item
+                                              key={clip.name}
+                                              style={{
+                                                padding: "4px 0",
+                                                cursor: "pointer",
+                                                borderBottom:
+                                                  "1px solid #f0f0f0",
+                                              }}
+                                              onClick={() =>
+                                                handleClipClick(clip, video)
+                                              }
+                                            >
+                                              <Space
+                                                orientation="vertical"
+                                                size={0}
+                                                style={{ width: "100%" }}
+                                              >
+                                                <Space
+                                                  align="center"
+                                                  style={{
+                                                    width: "100%",
+                                                    justifyContent:
+                                                      "space-between",
+                                                  }}
+                                                >
+                                                  <Space>
+                                                    <PlayCircleOutlined
+                                                      style={{
+                                                        color: "#52c41a",
+                                                        fontSize: "14px",
+                                                      }}
+                                                    />
+                                                    <Text>
+                                                      Клип {clip.index}
+                                                    </Text>
+                                                  </Space>
+                                                  <Tag color="blue">
+                                                    {clip.sizeFormatted}
+                                                  </Tag>
+                                                </Space>
+                                              </Space>
+                                            </List.Item>
+                                          )}
+                                        />
+                                        <div
+                                          style={{
+                                            marginTop: 8,
+                                            textAlign: "center",
+                                          }}
+                                        >
+                                          <Text type="secondary" italic>
+                                            <LoadingOutlined /> Идёт обработка,
+                                            новые инциденты могут появиться
+                                            позже.
+                                          </Text>
+                                        </div>
+                                      </>
+                                    );
+                                  }
+                                  if (processing === false && hasClips) {
+                                    // Только список
+                                    return (
+                                      <List
+                                        size="small"
+                                        dataSource={clips}
+                                        renderItem={(clip) => (
+                                          <List.Item
+                                            key={clip.name}
+                                            style={{
+                                              padding: "4px 0",
+                                              cursor: "pointer",
+                                              borderBottom: "1px solid #f0f0f0",
+                                            }}
+                                            onClick={() =>
+                                              handleClipClick(clip, video)
+                                            }
+                                          >
+                                            <Space
+                                              orientation="vertical"
+                                              size={0}
+                                              style={{ width: "100%" }}
+                                            >
+                                              <Space
+                                                align="center"
+                                                style={{
+                                                  width: "100%",
+                                                  justifyContent:
+                                                    "space-between",
+                                                }}
+                                              >
+                                                <Space>
+                                                  <PlayCircleOutlined
+                                                    style={{
+                                                      color: "#52c41a",
+                                                      fontSize: "14px",
+                                                    }}
+                                                  />
+                                                  <Text>Клип {clip.index}</Text>
+                                                </Space>
+                                                <Tag color="blue">
+                                                  {clip.sizeFormatted}
+                                                </Tag>
+                                              </Space>
+                                            </Space>
+                                          </List.Item>
+                                        )}
+                                      />
+                                    );
+                                  }
+                                  return null;
+                                })()}
                               </Spin>
                             </Panel>
                           </Collapse>
+                        </div>
+                      )}
+
+                      {/* Случай: обработка без клипов — просто сообщение без Collapse */}
+                      {showProcessingWithoutClips && (
+                        <div
+                          style={{
+                            marginTop: "12px",
+                            textAlign: "center",
+                            padding: "8px",
+                            background: "#fafafa",
+                            borderRadius: "4px",
+                          }}
+                        >
+                          <Space>
+                            <LoadingOutlined />
+                            <Text type="secondary">Обработка...</Text>
+                          </Space>
+                        </div>
+                      )}
+
+                      {/* Отдельное сообщение, когда инцидентов нет */}
+                      {showNoIncidents && (
+                        <div
+                          style={{
+                            marginTop: "12px",
+                            textAlign: "center",
+                            padding: "8px",
+                            background: "#fafafa",
+                            borderRadius: "4px",
+                          }}
+                        >
+                          <Text type="secondary">⚠️ Инцидентов не найдено</Text>
                         </div>
                       )}
                     </Card>
@@ -462,7 +583,7 @@ export default function VideosPage() {
               {/* Сообщение об обработке для видео */}
               {modalType === "video" &&
                 selectedVideo &&
-                clipsProcessing[selectedVideo.name] && (
+                clipsProcessing[selectedVideo.name] === true && (
                   <Alert
                     message="Файл в обработке"
                     description="Клипы для этого видео ещё не готовы и появятся позже."
