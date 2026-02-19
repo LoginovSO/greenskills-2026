@@ -56,7 +56,8 @@ interface ApiResponse<T> {
   timestamp: string;
 }
 
-const API_BASE_URL = "http://45.80.129.31:3001/video-viewer";
+// const API_BASE_URL = "http://45.80.129.31:3001/video-viewer";
+const API_BASE_URL = `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://45.80.129.31:3001"}/video-viewer`;
 
 export default function VideosPage() {
   const [messageApi, contextHolder] = message.useMessage();
