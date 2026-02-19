@@ -58,6 +58,7 @@ export class VideoService {
    */
   static async uploadVideo(
     file: File,
+    userSearch: string = "",
     params?: VideoUploadParams,
   ): Promise<VideoUploadResponse> {
     // Проверка типа файла
@@ -70,6 +71,7 @@ export class VideoService {
 
     const formData = new FormData();
     formData.append("video", file);
+    formData.append("userSearch", userSearch);
 
     // Добавляем дополнительные параметры в FormData
     if (params) {

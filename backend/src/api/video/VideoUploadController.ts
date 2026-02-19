@@ -7,6 +7,7 @@ import {
   MaxFileSizeValidator,
   ParseFilePipe,
   FileTypeValidator,
+  Body,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { VideoUploadService } from './VideoUploadService';
@@ -27,13 +28,17 @@ export class VideoUploadController {
       }),
     )
     file: Express.Multer.File,
+    @Body('userSearch') userSearch?: string,
   ) {
     console.log('file', file);
     if (!file) {
       throw new BadRequestException('Файл не предоставлен');
     }
 
-    const savedVideo = await this.videoUploadService.saveVideo(file);
+    const savedVideo = await this.videoUploadService.saveVideo(
+      file,
+      userSearch,
+    );
 
     return {
       message: 'Видео успешно загружено',

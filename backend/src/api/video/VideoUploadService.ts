@@ -16,6 +16,7 @@ export class VideoUploadService {
 
   async saveVideo(
     file: Express.Multer.File,
+    userSearch?: string,
   ): Promise<{ filename: string; path: string }> {
     try {
       const filename = `${Date.now()}-${file.originalname}`;
@@ -34,6 +35,16 @@ export class VideoUploadService {
       this.logger.log('folderPath', folderPath);
 
       await mkdir(folderPath);
+
+      // если передан userSearch, сохраняем его как JSON
+      if (userSearch) {
+        const jsonPath = path.join(folderPath, 'userSearch.json');
+        await fs.promises.writeFile(
+          jsonPath,
+          JSON.stringify({ userSearch }, null, 2),
+          'utf-8',
+        );
+      }
 
       return {
         filename,
