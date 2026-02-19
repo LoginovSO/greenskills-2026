@@ -36,6 +36,15 @@ interface VideoFile {
   modifiedAt: string;
 }
 
+interface IResultClip {
+  id: string;
+  start: number;
+  end: number;
+  title: string;
+  description: string;
+  confidence: number;
+}
+
 interface ClipFile {
   name: string;
   path: string;
@@ -43,6 +52,7 @@ interface ClipFile {
   sizeFormatted: string;
   index: number;
   videoName: string;
+  meta: IResultClip;
 }
 
 interface ApiResponse<T> {
