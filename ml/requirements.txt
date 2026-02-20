@@ -1,0 +1,7 @@
+opencv-python
+pydantic
+numpy
+ultralytics
+supervision
+openai
+open-clip-torch
