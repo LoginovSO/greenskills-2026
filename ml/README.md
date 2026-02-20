@@ -11,6 +11,8 @@ AI-система для автоматического поиска инцид�
 
 ## Pipeline
 Video → YOLO → Tracking → CLIP → Interval Aggregation → Qwen-VL → Highlights
+![Pipeline](./schema.png)
+
 
 ## Вход
 json
@@ -36,4 +38,8 @@ docker run --gpus all -p 8000:8000 \
 
 ### 2. Запустить сервис
 docker compose up --build
+
+
+
+
 
