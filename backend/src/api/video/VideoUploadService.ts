@@ -28,7 +28,7 @@ export class VideoUploadService {
       await fs.promises.writeFile(filePath, file.buffer);
 
       const dir = path.dirname(filePath);
-      const baseName = path.basename(filePath, path.extname(filePath));
+      const baseName = path.basename(filePath, path.extname(filePath)); // '1771422267739-3'
       const folderPath = path.join(dir, baseName);
 
       console.log('folderPath', folderPath);

@@ -178,11 +178,13 @@ export class VideoViewerService {
     try {
       await fs.access(clipsFolder);
       const filesRaw = await fs.readdir(clipsFolder);
+      console.log('filesRaw', filesRaw);
 
       const filteredFiles = filesRaw.filter(
         (file) => file !== 'userSearch.json',
       );
       const files = filteredFiles.filter((file) => !file.endsWith('.lock'));
+      console.log('files', files);
 
       const clips: ClipFileDto[] = [];
 
@@ -196,9 +198,12 @@ export class VideoViewerService {
 
       // кейс проверяем ли в папке файл result.json
       const fileResultExists = files.includes('result.json');
+      console.log('fileResultExists', fileResultExists);
 
       for (const file of files) {
         if (file.startsWith('clip_') && file.endsWith('.mp4')) {
+          this.logger.log(`Найден клип: ${file}`);
+
           const filePath = path.join(clipsFolder, file);
           const stat = await fs.stat(filePath);
 
@@ -206,6 +211,7 @@ export class VideoViewerService {
           const index = match ? parseInt(match[1], 10) : 0;
 
           const fileName = path.parse(file).name;
+          this.logger.log(`fileName: ${fileName}`);
 
           // подклеивем мету о видео
           const filePathJson = path.join(clipsFolder, `${fileName}.json`);
