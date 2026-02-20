@@ -1,0 +1,18 @@
+services:
+  video_watcher:
+    build: .
+    container_name: video_watcher
+    restart: unless-stopped
+    volumes:
+      - ../inbox:/app/inbox
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
